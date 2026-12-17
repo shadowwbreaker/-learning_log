@@ -6,7 +6,7 @@ class RegistrationTests(TestCase):
     def test_registration_view(self):
         response = self.client.get(reverse('users:register'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Register')
+        self.assertContains(response, 'Регистрация')
 
     def test_registration_form(self):
         response = self.client.post(reverse('users:register'), {
@@ -24,7 +24,7 @@ class LoginTests(TestCase):
     def test_login_view(self):
         response = self.client.get(reverse('users:login'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Log in')
+        self.assertContains(response, 'Войти')
 
     def test_login_form(self):
         response = self.client.post(reverse('users:login'), {
@@ -42,6 +42,6 @@ class LogoutTests(TestCase):
     def test_logout_view(self):
         response = self.client.post(reverse('users:logout'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'You have been logged out.')
+        self.assertContains(response, 'Вы вышли из аккаунта')
         self.assertFalse('_auth_user_id' in self.client.session)
 

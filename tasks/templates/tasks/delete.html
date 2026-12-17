@@ -1,0 +1,12 @@
+{% extends 'tasks/base.html' %}
+{% block content %}
+<div class="card p-4 text-break">
+  <h1 class="h3">Удалить задачу?</h1>
+  <p>{{ task.title }}</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Удалить задачу</button>
+    <a class="btn btn-link" href="{% url 'tasks:list' %}">Отмена</a>
+  </form>
+</div>
+{% endblock %}
