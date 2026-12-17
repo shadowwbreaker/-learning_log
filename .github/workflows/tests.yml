@@ -13,3 +13,17 @@ jobs:
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py collectstatic --noinput
       - run: python manage.py test
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp .env.example .env
+          docker compose up -d --build --wait --wait-timeout 90
+      - run: |
+          docker compose exec -T web python manage.py shell -c "from django.contrib.auth import get_user_model; get_user_model().objects.create_user(username='volume-check')"
+          docker compose up -d --force-recreate --wait --wait-timeout 90
+          docker compose exec -T web python manage.py shell -c "from django.contrib.auth import get_user_model; assert get_user_model().objects.filter(username='volume-check').exists()"
+      - if: failure()
+        run: docker compose logs web

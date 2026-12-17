@@ -1,64 +1,45 @@
-# Learning Log
+# Блог
 
-Работающий сайт: https://learning-log-rksi.vercel.app/
-Админка: https://learning-log-rksi.vercel.app/admin/
+Практическая работа на Python 3.12 и Django 5.2. [Работающее приложение](https://learning-log-rksi.vercel.app/blog/) · [Ветка GitHub](https://github.com/shadowwbreaker/-learning_log/tree/practice-3-blog).
 
-Развёрнут в отдельном проекте Vercel `learning-log-rksi`, данные хранятся в отдельной PostgreSQL-базе Neon `learning-log-rksi-db`. Пароль администратора передаётся владельцу отдельно.
+## Локальный запуск
 
-
-Учебный дневник на Python 3.12 и Django 5.2: регистрация, темы, записи, редактирование и личные данные каждого пользователя. Админка: `/admin/`.
-
-## Локальный запуск (PowerShell)
-
-```powershell
-py -3.12 -m venv ll_env
-.\ll_env\Scripts\Activate.ps1
+```sh
+python3.12 -m venv ll_env
+source ll_env/bin/activate
 python -m pip install -r requirements.txt
-Copy-Item .env.example .env
-# В .env установите DJANGO_DEBUG=True для разработки и собственный DJANGO_SECRET_KEY.
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Откройте http://127.0.0.1:8000/. В Linux/macOS используйте `python3.12 -m venv ll_env` и `source ll_env/bin/activate`.
+В Windows используйте `py -3.12 -m venv ll_env` и `.\ll_env\Scripts\Activate.ps1`. Приложение откроется на http://127.0.0.1:8000/, админка — на /admin/.
 
-## Настройки окружения
+## Запуск на учебном сервере
 
-`.env` читается локально автоматически, а Docker Compose передаёт его контейнеру. Секреты не коммитить.
+1. В учебной сети подключитесь через `ssh student@192.168.1.11`. Выполните `newproject <фамилия>-blog` и запишите каталог и первый порт.
+2. Загрузите содержимое ветки `practice-3-blog` в выделенный каталог. Сохраните настройки, созданные командой newproject в `.env`. В частности, оставьте COMPOSE_PROJECT_NAME и PORT1.
+3. Допишите переменные ниже. В APP_PORT и адресе CSRF укажите выданный порт. Секрет можно создать командой `python3 -c "import secrets; print(secrets.token_urlsafe(64))"`.
 
-| Переменная | Назначение |
-| --- | --- |
-| DJANGO_SECRET_KEY | Собственный длинный случайный ключ; обязателен при DEBUG=False |
-| DJANGO_DEBUG | True локально, False на сервере |
-| DJANGO_ALLOWED_HOSTS | Разрешённые имена/IP через запятую без схемы и порта |
-| DJANGO_CSRF_TRUSTED_ORIGINS | Полные доверенные адреса со схемой и портом |
-| DJANGO_USE_HTTPS | True на Vercel/HTTPS; False при прямом HTTP учебного сервера |
-| SQLITE_PATH | Локальный путь SQLite; Compose задаёт /app/data/db.sqlite3 |
-| DATABASE_URL | PostgreSQL URL для Vercel; имеет приоритет над SQLite, требует TLS |
-| APP_BIND_IP | 127.0.0.1 локально; 0.0.0.0 на учебном сервере |
-| APP_PORT | Порт, выделенный преподавателем |
-
-## Docker / учебный сервер
-
-Создайте `.env` из примера. Укажите секрет, DEBUG=False, IP сервера в ALLOWED_HOSTS, полный HTTP-адрес с выделенным портом в CSRF_TRUSTED_ORIGINS, APP_BIND_IP=0.0.0.0 и APP_PORT.
+```dotenv
+DJANGO_SECRET_KEY=<новый случайный ключ>
+DJANGO_DEBUG=False
+DJANGO_ALLOWED_HOSTS=192.168.1.11,127.0.0.1,localhost
+DJANGO_CSRF_TRUSTED_ORIGINS=http://192.168.1.11:<выданный порт>
+DJANGO_USE_HTTPS=False
+APP_BIND_IP=0.0.0.0
+APP_PORT=<выданный порт>
+```
 
 ```sh
 docker compose up -d --build
-docker compose exec web python manage.py createsuperuser
 docker compose ps
-docker compose logs web
+docker compose exec web python manage.py createsuperuser
 ```
 
-Миграции и collectstatic выполняются при старте. Gunicorn обслуживает Django, WhiteNoise — статику админки. Bootstrap загружается с CDN и требует интернет. SQLite сохраняется в томе `sqlite_data`; обычный `docker compose down` его сохраняет, `down -v` удаляет данные. Локальная база автоматически на сервер не переносится.
+Миграции и сборка статики выполняются при запуске. SQLite хранится в именованном томе по пути `/app/data/db.sqlite3`. Не используйте `docker compose down -v`, если хотите сохранить данные. В локальном режиме `SQLITE_PATH` позволяет указать другой путь. Не добавляйте `.env`, базы и виртуальное окружение в Git.
 
-Для проверки сохранности создайте тему, выполните `docker compose up -d --force-recreate` и убедитесь, что тема осталась.
-
-## Vercel
-
-Создавайте отдельный новый проект для этого репозитория. Используется встроенная поддержка Django и Python 3.12. Нужна отдельная постоянная PostgreSQL-база: файловая SQLite не подходит для Vercel Functions.
-
-Добавьте DATABASE_URL, DJANGO_SECRET_KEY, DJANGO_DEBUG=False, DJANGO_USE_HTTPS=True, DJANGO_ALLOWED_HOSTS и DJANGO_CSRF_TRUSTED_ORIGINS с фактическим доменом. Автоматические VERCEL_URL и VERCEL_PROJECT_PRODUCTION_URL также добавляются в разрешённые хосты. Укажите DATABASE_URL локально через защищённый .env, затем выполните `python manage.py migrate` и `python manage.py createsuperuser` перед публикацией. Не запускайте миграции или создание администратора при каждом HTTP-запросе. Vercel собирает статику автоматически.
+После запуска сдайте ссылку на эту ветку и фактический адрес `http://192.168.1.11:<выданный порт>/`. Публичная копия на Vercel использует PostgreSQL и хранит данные отдельно от учебного сервера. Для неё требуются `DATABASE_URL`, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False` и `DJANGO_USE_HTTPS=True`.
 
 ## Проверки
 
@@ -66,9 +47,6 @@ docker compose logs web
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test
-python manage.py collectstatic --noinput
 ```
 
-Тесты работают с отдельной базой и проверяют вход, регистрацию, выход, админку, создание/редактирование, приватность, отсутствующие ID и безопасные перенаправления. Для production дополнительно запускайте `python manage.py check --deploy` с реальными настройками. На HTTP учебного сервера предупреждения о HTTPS ожидаемы; защищённые cookies включайте только после подключения HTTPS.
-
-Администратор создаётся командой createsuperuser; общедоступных встроенных паролей в проекте нет.
+Публикации доступны всем, новые выводятся первыми. Чтобы наполнить локальный блог, добавьте три публикации в /admin/ и укажите автора для каждой.
