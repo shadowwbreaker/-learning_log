@@ -19,6 +19,8 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'learning_logs:index' %}">Home</a>
                 </li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'tasks:home' %}">Менеджер задач</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'blogs:home' %}">Блог</a></li>
                 {% if user.is_authenticated %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'learning_logs:topics' %}">Topics</a>

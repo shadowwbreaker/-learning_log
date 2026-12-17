@@ -72,3 +72,13 @@ python manage.py collectstatic --noinput
 Тесты работают с отдельной базой и проверяют вход, регистрацию, выход, админку, создание/редактирование, приватность, отсутствующие ID и безопасные перенаправления. Для production дополнительно запускайте `python manage.py check --deploy` с реальными настройками. На HTTP учебного сервера предупреждения о HTTPS ожидаемы; защищённые cookies включайте только после подключения HTTPS.
 
 Администратор создаётся командой createsuperuser; общедоступных встроенных паролей в проекте нет.
+
+
+## Практические работы
+
+| Работа | Публичный адрес | Самостоятельный проект и инструкция для учебного сервера |
+| --- | --- | --- |
+| 2 · Менеджер задач | [Открыть](https://learning-log-rksi.vercel.app/task-manager/) | [practice-2-task-manager](https://github.com/shadowwbreaker/-learning_log/tree/practice-2-task-manager) |
+| 3 · Блог | [Открыть](https://learning-log-rksi.vercel.app/blog/) | [practice-3-blog](https://github.com/shadowwbreaker/-learning_log/tree/practice-3-blog) |
+
+Ветка `rksi-practices` объединяет обе работы с Learning Log для публикации в одном проекте Vercel. На Vercel приложения используют общий вход и отдельные таблицы задач и публикаций. Самостоятельные ветки запускаются независимо на SQLite.
